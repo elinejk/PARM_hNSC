@@ -24,38 +24,8 @@ fwrite(susie, "/DATA/usr/e.koornstra/resources/eQTLs/Finucane_GTEx_finemapped/GT
 
 
 
-## CONTROL VARIANTS SET 1: PROMOTER AI ##
-## SOMETHING IS WRONG WITH THIS SELECTION, I DONT GET THE SAME NUMBER OF VARIANTS FOR EACH TISSUE WHICH I WANTED ##
-# get genes from the finemapped list
-#ct <- df[df$gene %in% susie$gene, ]
-#
-# variants with a pip < 0.1 in each tissue
-#ct <- ct[ct$method %like% "SUSIE", ]
-#ct <- ct[, all_below_0.1 := all(pip < 0.1), by = .(gene, variant)]
-#ct <- ct[ct$all_below_0.1 ==  TRUE, ]
-#
-# subset to only retain variants that were tested for each tissue
-#n_tissues <- uniqueN(df$tissue)
-#n_variant_tissue <- ct[, .N, by = variant][N == n_tissues, variant]
-#ct <- ct[variant %in% n_variant_tissue]
-#
-# only snvs and normal chromosomes
-#ct <- ct[(ct$allele1 == "A" | ct$allele1 == "C" | ct$allele1 == "G" | ct$allele1 == "T") & 
-#           (ct$allele2 == "A" | ct$allele2 == "C" | ct$allele2 == "G" | ct$allele2 == "T"), ]
-#
-#ct$chromosome <- gsub("chr", "", ct$chromosome)
-#ct <- ct[ct$chromosome %in% c(1:22, "X", "Y"), ]
-#
-# save
-#fwrite(ct, "/DATA/usr/e.koornstra/resources/eQTLs/Finucane_GTEx_finemapped/GTEx_49tissues_CONTROLS_SuSiE_PIP0.1_alltissue_SNVonly.txt.gz",
-#       sep = "\t", quote = F, row.names = F)
 
-
-
-
-
-
-## CONTROL VARIANTS SET 2: ENFORMER ##
+## CONTROL VARIANTS ##
 # filter on pip and method
 negatives_all <- df[method == "SUSIE" & pip < 0.01]
 negatives_all[, absZ := abs(z)]
@@ -152,21 +122,6 @@ susie_vcf <- unique(susie_vcf)
 
 fwrite(susie_vcf, "/DATA/usr/e.koornstra/projects/PARM/01_GET_FASTA/01_VCF_FILES/SUSIE_finemapped_eQTLs_GTEx_v8.vcf",
        sep = "\t", quote = F, row.names = F)
-
-
-# controls
-#ct_vcf <- data.table(
-#  `#CHROM` = ct$chromosome,
-#  POS = ct$end,
-#  ID = ct$variant,
-#  REF = ct$allele1,
-#  ALT = ct$allele2
-#)
-#
-#ct_vcf <- unique(ct_vcf)
-#
-#fwrite(ct_vcf, "/DATA/usr/e.koornstra/projects/PARM/01_GET_FASTA/01_VCF_FILES/SUSIE-FINEMAP_control_eQTLs_GTEx_v8.vcf",
-#       sep = "\t", quote = F, row.names = F)
 
 
 
