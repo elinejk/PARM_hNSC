@@ -20,5 +20,3 @@ dag="EK250224"
 Rscript SUBSCRIPTS/EK250130_PROM_01_parm_reformatting.R $parm $processed $model
 
 Rscript SUBSCRIPTS/EK250130_PROM_02_annotation_single.R $processed $annotated
-
-Rscript SUBSCRIPTS/EK250130_PROM_03_plots_single.R $annotated $plotpath $dag $model
