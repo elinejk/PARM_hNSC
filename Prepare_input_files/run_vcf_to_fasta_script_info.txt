@@ -1,0 +1,29 @@
+# activate the env to be able to run the vcf to fasta python script (the environment is in vinis account)
+conda activate /DATA/usr/v.franceschini/micromamba/envs/deaper_torch
+
+# deactivate the env
+conda deactivate
+
+# vcf to fasta files python script
+You need to provide a vcf file and the output file. The reference genome is already set as a default
+python VF250122_get_sequences_from_vcf_centered.py --vcf [VCF] --output [OUTPUT]
+
+vcf files are here: /DATA/usr/e.koornstra/projects/PARM/01_GET_FASTA/01_VCF_FILES/
+output path for fasta: /DATA/usr/e.koornstra/projects/PARM/01_GET_FASTA/03_FASTA_FILES/
+
+
+# to view the fasta file
+less [fasta]
+
+# to exit less
+q
+
+# to run parm
+parm is installed in the command line, so you do not see it as a directory
+see also the run_parm_info.txt file
+
+#
+python scripts/VF250122_get_sequences_from_vcf.py --vcf 01_GET_FASTA/01_VCF_FILES/fourchr_split10.vcf --output 01_GET_FASTA/03_FASTA_FILES/04_SuRE_FOUR_CHR/fourchr_split10.fasta
+
+python scripts/VF250122_get_sequences_from_vcf_centered.py --vcf 01_GET_FASTA/01_VCF_FILES/GWAS_candidate_SCZ_EK250326.vcf --output 01_GET_FASTA/03_FASTA_FILES/06_GWAS/GWAS_candidate_SCZ_EK250326.fasta
+

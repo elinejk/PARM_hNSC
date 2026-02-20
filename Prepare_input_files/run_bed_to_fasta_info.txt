@@ -1,0 +1,20 @@
+### GET FASTA SEQUENCES FROM BED FILES
+## easiest way
+bedtools getfasta -fi [fasta reference dataset] -bed [bedfile with the sequences] -fo [output fastafile]
+
+# location of data
+reference fastaset: /DATA/usr/v.franceschini/GENOMES/hg19_ch1-22_XYM.fa
+but also: /DATA/usr/e.koornstra/resources/GENOMES/hg19_ch1-22_XYM.fa
+
+
+### EXAMPLE FOR PROMOTER SEQUENCES
+## command to get strand based fasta sequences that uses the name field and coordinates as fasta header
+bedtools getfasta -fi /DATA/usr/e.koornstra/resources/GENOMES/hg19_ch1-22_XYM.fa \
+-bed /DATA/usr/e.koornstra/projects/PARM/01_GET_FASTA/02_BED_FILES/EK250604_sure_validation_promoters.bed \
+-fo /DATA/usr/e.koornstra/projects/PARM/01_GET_FASTA/03_FASTA_FILES/EK250604_sure_validation_promoters.fasta \
+-s -name
+
+# Promoters are strand based and you don't need the plus and minus for each sequence
+
+
+
