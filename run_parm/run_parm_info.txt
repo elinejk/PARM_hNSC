@@ -1,0 +1,42 @@
+# parm github
+https://github.com/vansteensellab/PARM
+
+# to run parm
+parm is installed in the command line, so you do not see it as a directory
+to use parm you therefore use the command line and not a python script!
+
+# for help just run
+parm -h
+
+# models are saved here:
+/DATA/usr/e.koornstra/PARM/00_MODELS/
+/DATA/usr/e.koornstra/PARM/00_MODELS/K562.parm
+
+
+
+## PREDICT
+# to get overall promoter activity (also for prediction of variants) run
+parm predict --input [fasta] --output [output] --model [model]
+2500 sequences takes 26 seconds
+
+
+# the public parm predict does not work for the enhancer promoter models so you will need to run a modified script from vini
+/DATA/usr/v.franceschini/micromamba/envs/deaper_torch/bin/python /DATA/usr/v.franceschini/Workspaces/2025_02_10_ELINE_SURE4n_hNPC_measurements/get_predictions.py \
+--input /DATA/usr/e.koornstra/projects/PARM/01_GET_FASTA/03_FASTA_FILES/VF240227_all_tss_m300_p100.fasta \
+--output /DATA/usr/e.koornstra/projects/PARM/02_PARM_RESULTS/01_PROMOTERS/01_ALL_PROMOTERS/hNPC_TSS_Enh/EK250217_hNPC-TSS-Enh_all_tss_m300_p100.txt \
+--model /DATA/usr/v.franceschini/Workspaces/2025_02_10_ELINE_SURE4n_hNPC_measurements/hNPC_model/hNPC_SuRE4n_fold*
+
+
+
+## ISM
+# to run in silico mutagenesis run
+parm mutagenesis --input [fasta] --output [output] --model [model]
+takes a lot longer to run, from a terminated run it took 3.30 minutes to predict 6 sequences
+each sequences gets its own directory with a mutagenesis matix and scanned TF motifs
+
+
+# to plot in silico mutagenesis results run
+parm plot --input [results path/sequence directory/]
+also check parm plot --h for additional arguments
+takes a few seconds for one sequence
+
