@@ -2,8 +2,6 @@ library(data.table)
 library(dplyr)
 library(tidyr)
 library(stringr)
-library(GenomicRanges)
-library(BSgenome.Hsapiens.UCSC.hg19)
 
 # this script assumes you have already annotated the mutation files! For example after running the PARM SNP prediction pipeline
 
