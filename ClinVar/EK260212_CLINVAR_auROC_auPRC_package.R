@@ -3,11 +3,8 @@ library(tidyverse)
 library(ggplot2)
 
 ## LOAD THE FILE ##
-df <- fread("V:/ddata/CELB/poot/Eline Koornstra/SuRE_AI_project/PARM/06_clinvar/CLINVAR_ISM_SNP-predict_motifbreakR-snp0.1_VEP_ANNOTATED_14102025.txt") %>% 
+dt <- fread("V:/ddata/CELB/poot/Eline Koornstra/SuRE_AI_project/01_PARM/05_CLINVAR/02_ANNOTATIONS/CLINVAR_ISM_SNP-predict_motifbreakR-snp0.1_VEP_ANNOTATED_NONCODING_14102025.txt") %>% 
   as.data.table()
-
-# noncoding only
-dt <- df[df$is_coding == 0, ]
 
 
 #Add additional columns
@@ -79,79 +76,6 @@ nc[, label := as.integer(clnsig_clean == "pathogenic|likely_pathogenic")]
 
 
 
-
-### CUSTOM SCRIPT ###
-custom_auc_analysis <- function(data, title_suffix = "") {
-  
-  # Order by decreasing score
-  #data <- data[order(-abs_delta)]
-  
-  P <- sum(data$label == 1)
-  N <- sum(data$label == 0)
-  
-  thresholds <- unique(data$abs_delta)
-  
-  TPR <- numeric(length(thresholds))
-  FPR <- numeric(length(thresholds))
-  Precision <- numeric(length(thresholds))
-  Recall <- numeric(length(thresholds))
-  
-  for (i in seq_along(thresholds)) {
-    t <- thresholds[i]
-    
-    pred <- ifelse(data$abs_delta >= t, 1, 0)
-    
-    TP <- sum(pred == 1 & data$label == 1)
-    FP <- sum(pred == 1 & data$label == 0)
-    FN <- sum(pred == 0 & data$label == 1)
-    TN <- sum(pred == 0 & data$label == 0)
-    
-    TPR[i] <- TP / P
-    FPR[i] <- FP / N
-    Recall[i] <- TPR[i]
-    Precision[i] <- ifelse((TP + FP) == 0, 1, TP / (TP + FP))
-  }
-  
-  # ---- AUROC (trapezoidal rule) ----
-  roc_df <- data.frame(FPR, TPR)
-  roc_df <- roc_df[order(roc_df$FPR), ]
-  auc_roc <- sum(diff(roc_df$FPR) *
-                   (head(roc_df$TPR, -1) + tail(roc_df$TPR, -1)) / 2)
-  
-  # ---- AUPRC ----
-  pr_df <- data.frame(Recall, Precision)
-  pr_df <- pr_df[order(pr_df$Recall), ]
-  auc_pr <- sum(diff(pr_df$Recall) *
-                  (head(pr_df$Precision, -1) + tail(pr_df$Precision, -1)) / 2)
-  
-  cat("\n", title_suffix, "\n")
-  cat("Custom AUROC:", auc_roc, "\n")
-  cat("Custom AUPRC:", auc_pr, "\n")
-  
-  # ---- Plot ROC ----
-  plot(roc_df$FPR, roc_df$TPR, type = "l", col = "red",
-       xlab = "False Positive Rate",
-       ylab = "True Positive Rate",
-       main = paste("Custom ROC", title_suffix))
-  abline(0,1,lty=2)
-  
-  # ---- Plot PR ----
-  plot(pr_df$Recall, pr_df$Precision, type = "l", col = "darkgreen",
-       xlab = "Recall",
-       ylab = "Precision",
-       main = paste("Custom PR", title_suffix))
-  
-  return(list(auc_roc = auc_roc, auc_pr = auc_pr))
-}
-
-## run
-custom_full <- custom_auc_analysis(nc, "(Full dataset)")
-custom_filtered <- custom_auc_analysis(
-  nc[abs_delta > 0.1],
-  "(abs_delta > 0.1)"
-)
-
-
 ### WITH PACKAGES ###
 library(pROC)
 library(PRROC)
@@ -180,13 +104,6 @@ run_auc_analysis <- function(data, title_suffix = "") {
   cat("AUROC:", auc_roc, "\n")
   cat("AUPRC:", auc_pr, "\n")
   
-  # ---- Plot ROC ----
-  plot(roc_obj, col = "blue", main = paste("ROC Curve", title_suffix))
-  legend("bottomright", legend = paste("AUROC =", round(auc_roc, 3)))
-  
-  # ---- Plot PR ----
-  plot(pr_obj, main = paste("PR Curve", title_suffix))
-  legend("bottomleft", legend = paste("AUPRC =", round(auc_pr, 3)))
   
   return(list(roc = roc_obj, pr = pr_obj,
               auc_roc = auc_roc,
@@ -200,3 +117,35 @@ dt_filtered <- nc[abs_delta > 0.1]
 res_filtered <- run_auc_analysis(dt_filtered, "(abs_delta > 0.1)")
 
 
+# Plot ROC
+par(mfrow = c(1, 2))
+
+plot(res_full$roc, type = "l", col = "#33A02C", lwd = 2,
+     legacy.axes = TRUE,
+     xlab = "False Positive Rate", ylab = "True Positive Rate",
+     main = "Receiver Operating Curve")
+lines(res_filtered$roc, col = "#B2DF8A", lwd = 2,
+      legacy.axes = TRUE,)
+legend("bottomright", 
+       legend = c(
+         paste0("Full set (AUPRC=", round(res_full$auc_roc, 2), ")"),
+         paste0("delta > 0.1 (AUPRC=", round(res_filtered$auc_roc, 2), ")")),
+       col = c("#33A02C", "#B2DF8A"), 
+       lwd = 2, 
+       bty = "n")
+
+
+# Plot PR
+plot(res_full$pr$curve[,1], res_full$pr$curve[,2],
+     type = "l", col = "#33A02C", lwd = 2,
+     xlab = "Recall", ylab = "Precision",
+     main = "Precision-Recall Curve")
+lines(res_filtered$pr$curve[,1], res_filtered$pr$curve[,2],
+      col = "#B2DF8A", lwd = 2)
+legend("topright",
+       legend = c(
+         paste0("Full set (AUPRC=", round(res_full$auc_pr, 2), ")"),
+         paste0("delta > 0.1 (AUPRC=", round(res_filtered$auc_pr, 2), ")")),
+       col = c("#33A02C", "#B2DF8A"),
+       lwd = 2,
+       bty = "n")
