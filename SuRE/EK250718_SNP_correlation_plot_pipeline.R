@@ -4,13 +4,13 @@ library(ggpubr)
 library(GGally)
 
 
-## SET UP THE FILES WITH THE FOUR CHROMOSOMES ##
+## SET UP THE FILES ##
 # Set paths four chromosomes
-basepath <- "V:/ddata/CELB/poot/Eline Koornstra/SuRE_AI_project/PARM/04_SNP_level/02_SuRE_fourchr/"
-TSS <- "EK250226_fourchr_TSS_combined-spacing_processed.txt"
-TSSenh <- "EK250226_fourchr_TSS_EnhA_combined-spacing_processed.txt"
+#basepath <- "V:/ddata/CELB/poot/Eline Koornstra/SuRE_AI_project/PARM/04_SNP_level/02_SuRE_fourchr/"
+#TSS <- "EK250226_fourchr_TSS_combined-spacing_processed.txt"
+#TSSenh <- "EK250226_fourchr_TSS_EnhA_combined-spacing_processed.txt"
 
-outname <- "EK251020/EK251020_fourchr_"
+#outname <- "EK251020/EK251020_fourchr_"
 
 
 # paths for emVars
@@ -30,11 +30,11 @@ plotcols <- c("TSS_300bp", "TSS_150bp", "TSS_50bp",
 
 
 ## FUNCTIONS ##
-# calculate the correlation and plot as heatmap
+# CORRELATION AND BARGRAPH
 cor_plot <- function(dataset, title) {
   # prepare the file for the plot
   x <- select(dataset, all_of(plotcols))
-  x <- x[!x$log2_SuRE == "Inf" & !x$log2_SuRE == "-Inf" & !is.na(x$log2_SuRE), ] # otherwise you will get NAs
+  x <- x[!x$log2_SuRE == "Inf" & !x$log2_SuRE == "-Inf" & !is.na(x$log2_SuRE), ] 
   
   cov_matrix <- x %>% cor()
   cov_tibble <- cov_matrix %>% 
@@ -47,22 +47,6 @@ cor_plot <- function(dataset, title) {
       var_a = factor(var_a, levels = var_names),
       var_b = factor(var_b, levels = var_names)) 
   
-  ## HEATMAP ##
-  cov_plot <- ggplot(cov_tibble_factored, aes(x=var_a, y=var_b, fill = correlation)) +
-    geom_tile(color="black") +
-    geom_text(aes(label = round(correlation, 2)),
-              color = ifelse(abs(cov_tibble$correlation) > 0.6, 'white','black')) +
-    scale_fill_gradient(high = '#1F78b4', low = '#A6CEE3', limits = c(0,1)) +
-    coord_fixed() +
-    guides(fill = guide_colorbar(title = "Correlation")) +
-    labs(x = "", y = "") +
-    theme_minimal() +
-    theme(axis.text.x = element_text(angle = 90, vjust = 0.5, hjust=1))
-  
-  
-  # save plot
-  ggsave(paste0(basepath, "plots/", outname, "correlation-heatmap_", title, ".pdf"), cov_plot)
-  
   
   ## BAR PLOT ##
   bar_data <- cov_tibble %>%
@@ -73,16 +57,7 @@ cor_plot <- function(dataset, title) {
   bar_data <- bar_data %>%
     mutate(var_a = factor(var_a, levels = bar_data$var_a))
   
-  # plot
-  color_palette <- c(
-    "#E69F00", # orange
-    "#56B4E9", # sky blue
-    "#009E73", # bluish green
-    "#F0E442", # yellow
-    "#0072B2", # blue
-    "#D55E00"  # vermillion
-  )
-  
+  # plot  
   cor_barplot <- ggplot(bar_data, aes(x = correlation, y = var_a, fill = var_a)) +
     geom_col(position = position_dodge(width = 0.7), width = 0.6) +
     scale_fill_manual(values = c("#DADADA", "#DADADA", "#DADADA", "#636363", "#636363", "#636363")) +
@@ -95,58 +70,8 @@ cor_plot <- function(dataset, title) {
   
 }
 
-# correlations for filtered sets, no plot!
-sub_cor <- function(df) {
-  # filter list
-  filter_list <- list(
-    promoter = df[df$E009_promoter == "1", ],
-    enhancer = df[df$E009_enhancer == "1", ],
-    tfbs = df[df$conc != "no match", ],
-    concordant = df[df$conc == "conc", ],
-    dhs = df[df$NPC_broadpeak_DHS == "1", ]
-  )
-  
-  # additional arguments
-  results <- data.table()
-  
-  compcols <- c("TSS_300bp", "TSS_150bp", "TSS_50bp")
-  refcol <- "log2_SuRE"
-  delta <- 0.5
-  
-  
-  # calculate the correlations
-  for (filter_name in names(filter_list)) {
-    filtered_df <- filter_list[[filter_name]]
-    
-    for (m in compcols) {
-      # Apply delta filter
-      sub <- filtered_df[abs(filtered_df[[m]]) > delta & 
-                           is.finite(filtered_df[[m]]) & 
-                           is.finite(filtered_df[[refcol]]), ]
-      
-      
-      # Calculate correlation if enough data
-      if (nrow(sub) > 2) {
-        cor_val <- cor(sub[[m]], sub[[refcol]], method = "pearson")
-      } else {
-        cor_val <- NA
-      }
-      
-      # Store results
-      results <- rbind(results, data.frame(
-        filter = filter_name,
-        parm_prediction = m,
-        correlation = cor_val,
-        n = nrow(sub)
-      ))
-    }
-  }
-  
-  return(results)
-  
-}
 
-# split scatter plots
+# SCATTER PLOTS
 mplot <- function(dataset, desc, delta) {
   a <- dataset
   
@@ -255,7 +180,7 @@ mplot <- function(dataset, desc, delta) {
 
 
 ## PREPARE THE FILE ##
-# merge results
+# merge the TSS and TSS EnhA model results
 tssm <- fread(paste0(basepath, TSS))
 tssm$log2sure <- log2(tssm$hNPC.cDNA.ref.mean / tssm$hNPC.cDNA.alt.mean)
 cols <- c("SNP_ID", "log2sure",
@@ -284,60 +209,13 @@ parm <- parm %>%
 parm$SuRE_status <- factor(parm$SuRE_status, levels = c("no emVar", "emVar"))
 
 
-# subset on emVars
-#parm_emvar <- parm[parm$SuRE_status == "emVar", ]
 
-
-
-## MAKE CORRELATION PLOTS FOR EMVARS AND ALL SNPS ##
+## MAKE CORRELATION PLOTS ##
 cor_plot(parm, "allsnps")
 #cor_plot(parm_emvar, "emVar")
 
 mplot(parm, "allsnps", 0.1)
 mplot(parm, "allsnps", 0.5)
-
-
-
-
-## GET SUBFILES TO SEE IF REGULATORY REGIONS IMPROVE PREDICTIONS
-# get correlations
-cor_summary <- sub_cor(parm)
-
-filter_order <- c('concordant', 'tfbs', 'promoter', 'dhs')
-delta_order <- c("TSS_300bp", "TSS_150bp", "TSS_50bp")
-cor_summary_f <- cor_summary %>%
-  filter(filter %in% filter_order, parm_prediction %in% delta_order) %>%
-  mutate(
-    filter = factor(filter, levels = filter_order),
-    parm_prediction = factor(parm_prediction, levels = delta_order)
-  )
-
-# make plot
-neutral_palette <- c(
-  "TSS_300bp" = "#999999",
-  "TSS_150bp" = "#BBBBBB",
-  "TSS_50bp" = "#DDDDDD"
-)
-
-
-subplot <- ggplot(cor_summary_f, aes(x = correlation, y = filter, fill = parm_prediction)) +
-  geom_col(position = position_dodge(width = 0.7), width = 0.6) +
-  scale_fill_manual(values = neutral_palette) +
-  geom_text(aes(label = round(correlation, 2)), 
-            position = position_dodge(width = 0.7), 
-            hjust = -0.2, size = 3) +
-  labs(x = "Pearson Correlation", y = "Regulatory region") +
-  coord_cartesian(xlim = c(0, 1)) +
-  theme_bw(base_size = 12) +
-  theme(
-    legend.position = "bottom",
-    panel.grid.major.y = element_blank(),
-    panel.grid.minor = element_blank())
-
-# save plot
-ggsave(paste0(basepath, "plots/", outname, "correlation-regregion_delta0.5.pdf"), subplot,
-       width = 3.5, height = 5)
-
 
 
 
