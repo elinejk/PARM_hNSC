@@ -9,7 +9,6 @@ library(BSgenome.Hsapiens.UCSC.hg19)
 
 # PATHS #
 inpath <- "/DATA/usr/e.koornstra/projects/PARM/04_ANNOTATIONS/02_SNPs/04_GWAS/EK251028_GWAS_candidate_SCZ_hNPC_TSS_ANNOTATED.txt"
-mbrpath <- ""
 
 interpath <- "/DATA/usr/e.koornstra/projects/PARM/07_GWAS/SCZ_ISM_results_28102025.txt"
 outpath <- "/DATA/usr/e.koornstra/projects/PARM/07_GWAS/SCZ_candidate_ISM_SNP-predict_ANNOTATED_28102025.txt"
@@ -20,57 +19,13 @@ root_folder <- "/DATA/usr/e.koornstra/projects/PARM/02_PARM_RESULTS/01_PROMOTERS
 
 
 # READ IN THE FILE WITH MUTATIONS THAT YOU WANT TO ANALYZE #
+# make sure it already contains the reference allele and alternative allele
 muts <- fread(inpath)
 muts <- unique(muts)
 
-# get the reference allele for all snps
-#genome <- BSgenome.Hsapiens.UCSC.hg19
-
-#muts$chr <- paste0("chr", muts$chr)
-
-#muts$ref <- mapply(function(chrom, position) {
-#  as.character(getSeq(genome, chrom, position, position))
-#}, muts$chr, muts$pos)
-
-#muts <- muts %>%
-#  mutate(alt = case_when(effect_allele == ref ~ non_effect_allele,
-#                         non_effect_allele == ref ~ effect_allele,
-#                         TRUE ~ NA_character_))
-
-#muts <- muts %>%
-#  mutate(mismatch_flag = ifelse(is.na(alt), TRUE, FALSE))
-
-#muts$chr <- gsub("^chr", "", muts$chr)
 
 
-
-## ADD TFBS
-#print("preparing the motifbreakr file")
-#tfbs <- fread(mbrpath)
-
-#tfbs <- tfbs[tfbs$effect == "strong", ]
-
-#tfbs <- select(tfbs, all_of(c("SNP_id", "geneSymbol", "motifPos", "alleleDiff", "effect")))
-
-#names(tfbs) <- c("SNP_ID", "TFBS_HOCOMOCOv11", "motifPos", "alleleDiff", "effect")
-
-
-#tfbs_collapsed <- tfbs %>% 
-#  group_by(SNP_ID) %>% 
-#  summarise(TFBS_HOCOMOCOv11 = paste(TFBS_HOCOMOCOv11, collapse = "|"),
-#            motifPos = paste(motifPos, collapse = "|"),
-#            alleleDiff = paste(alleleDiff, collapse = "|"),
-#            alleleEffectSize = paste(effect, collapse = "|")) %>%
-#  as.data.table()
-
-#print("adding the motifbreakR data to the SNP file")
-#muts <- merge(muts, tfbs_collapsed, by="SNP_ID", all.x=TRUE)
-
-#muts <- unique(muts)
-
-
-
-# NOW ADD THE INFORMATION FOR PARM MUTAGENESIS #
+# ADD THE INFORMATION FOR PARM MUTAGENESIS #
 print("adding mutagenesis data")
 # Function to complement nucleotides
 complement_nt <- function(nt) {
