@@ -39,33 +39,7 @@ muts <- as.data.table(muts)
 
 
 
-# add TFBS to this file for delta 0.1
-#print("preparing the motifbreakr file")
-#tfbs <- fread("/DATA/usr/e.koornstra/projects/PARM/06_eQTLs/Fibroblasts_significant_eQTLs_GTEx-v7_delta01_MOTIFBREAKR_EK250526.tsv")
-
-#tfbs <- tfbs[tfbs$effect == "strong", ]
-
-#tfbs <- select(tfbs, all_of(c("SNP_id", "geneSymbol", "motifPos", "alleleDiff", "alleleEffectSize")))
-
-#names(tfbs) <- c("coord_id", "TFBS_HOCOMOCOv11", "motifPos", "alleleDiff", "alleleEffectSize")
-
-
-#tfbs_collapsed <- tfbs %>% 
-#  group_by(coord_id) %>% 
-#  summarise(TFBS_HOCOMOCOv11 = paste(TFBS_HOCOMOCOv11, collapse = "|"),
-#            motifPos = paste(motifPos, collapse = "|"),
-#            alleleDiff = paste(alleleDiff, collapse = "|"),
-#            alleleEffectSize = paste(alleleEffectSize, collapse = "|")) %>%
-#  as.data.table()
-
-#print("adding the motifbreakR data to the SNP file")
-#muts <- merge(muts, tfbs_collapsed, by="coord_id", all.x=TRUE)
-
-#muts <- unique(muts)
-
-
-
-# NOW ADD THE INFORMATION FOR PARM MUTAGENESIS #
+# ADD THE INFORMATION FOR PARM MUTAGENESIS #
 print("adding mutagenesis data")
 # Function to complement nucleotides
 complement_nt <- function(nt) {
