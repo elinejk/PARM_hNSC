@@ -8,7 +8,6 @@ library(GenomicRanges)
 
 # PATHS #
 inpath <- "/DATA/usr/e.koornstra/projects/PARM/04_ANNOTATIONS/02_SNPs/06_CLINVAR/EK250704_clinvar_noindel_hNPC_TSS_ANNOTATED.txt"
-mbrpath <- "/DATA/usr/e.koornstra/projects/PARM/motifbreakR/ClinVar_MOTIFBREAKR_EK250711.tsv"
 
 interpath <- "/DATA/usr/e.koornstra/projects/PARM/05_CLINVAR/CLINVAR_ISM_results_15072025.txt"
 outpath <- "/DATA/usr/e.koornstra/projects/PARM/05_CLINVAR/CLINVAR_ISM_SNP-predict_motifbreakR-snp0.1_ANNOTATED_15072025.txt"
@@ -26,33 +25,8 @@ muts <- subset(muts, select=-c(variant_id))
 muts$coord_id <- paste0("chr", muts$chr, ":", muts$pos, ":", muts$ref, ":", muts$alt)
 
 
-## ADD TFBS
-print("preparing the motifbreakr file")
-tfbs <- fread(mbrpath)
 
-tfbs <- tfbs[tfbs$effect == "strong", ]
-
-tfbs <- select(tfbs, all_of(c("SNP_id", "geneSymbol", "motifPos", "alleleDiff", "effect")))
-
-names(tfbs) <- c("coord_id", "TFBS_HOCOMOCOv11", "motifPos", "alleleDiff", "effect")
-
-
-tfbs_collapsed <- tfbs %>% 
-  group_by(coord_id) %>% 
-  summarise(TFBS_HOCOMOCOv11 = paste(TFBS_HOCOMOCOv11, collapse = "|"),
-            motifPos = paste(motifPos, collapse = "|"),
-            alleleDiff = paste(alleleDiff, collapse = "|"),
-            alleleEffectSize = paste(effect, collapse = "|")) %>%
-  as.data.table()
-
-print("adding the motifbreakR data to the SNP file")
-muts <- merge(muts, tfbs_collapsed, by="coord_id", all.x=TRUE)
-
-muts <- unique(muts)
-
-
-
-# NOW ADD THE INFORMATION FOR PARM MUTAGENESIS #
+# ADD THE INFORMATION FOR PARM MUTAGENESIS #
 print("adding mutagenesis data")
 # Function to complement nucleotides
 complement_nt <- function(nt) {
