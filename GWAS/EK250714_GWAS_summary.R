@@ -2,7 +2,7 @@ library(data.table)
 library(tidyverse)
 
 ##LOAD THE FILE##
-df <- fread("/DATA/usr/e.koornstra/projects/PARM/07_GWAS/SCZ_ISM_SNP-predict_motifbreakR_ANNOTATED_14072025.txt")
+df <- fread("/DATA/usr/e.koornstra/projects/PARM/07_GWAS/SCZ_candidate_ISM_SNP-predict_ANNOTATED_28102025.txt")
 
 #Get basic count
 print(paste0("Total number of unique candidate SNPs: ",
@@ -30,15 +30,14 @@ prom$snp_prom_stranded_ALT_value <- as.numeric(prom$snp_prom_stranded_ALT_value)
 
 
 #Separate dts for the stats
-ism <- prom[(prom$snp_prom_stranded_ALT_value > 0.1 | prom$snp_prom_stranded_ALT_value < -0.1)
+ism <- prom[(prom$snp_prom_stranded_ALT_value > 0.5 | prom$snp_prom_stranded_ALT_value < -0.5)
             & !is.na(prom$snp_prom_stranded_ALT_value), ] #meeting the ISM cutoff
 
 #Get the stats
 print(paste0("Number of candidate SNPs in a promoter: ", uniqueN(prom$SNP_ID)))
 
-print(paste0("Number of candidate SNPs with an ISM delta > 0.1: ", uniqueN(ism$SNP_ID)))
+print(paste0("Number of candidate SNPs with an ISM delta > 0.5: ", uniqueN(ism$SNP_ID)))
 
 
 
-# Compare the two methods
-cor.test(ism$snp_prom_stranded_ALT_value, ism$delta, method = "pearson")
+
