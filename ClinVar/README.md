@@ -8,4 +8,4 @@
 
 **EK250916_CLINVAR_pLI_LOEUF_clean.R** -- annotates ClinVar variants with gnomAD pLI and LOEUF scores and determines how many benign variants with an absolute variant delta > 0.5 have a pLI score < 0.1.
 
-**EK260212_CLINVAR_auROC_auPRC_custom_vs_package.R** -- calculates the auROC and auPRC using the variant prediction delta for pathogenic and benign variants. It is calculated for the full set of variants and after filtering on an absolute variant delta > 0.1.
+**EK260212_CLINVAR_auROC_auPRC_package.R** -- calculates the auROC and auPRC using the variant prediction delta for pathogenic and benign variants. It is calculated for the full set of variants and after filtering on an absolute variant delta > 0.1.
