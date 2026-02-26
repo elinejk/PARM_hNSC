@@ -88,7 +88,7 @@ combined_dt <- rbindlist(all_data)
 
 # Add a column indicating WHICH dcolumns meet the dscore cutoff
 dcolumns <- c("A", "C", "G", "T")
-combined_dt[, critical_nucleotides := apply(.SD, 1, check_threshold, 
+combined_dt[, high_impact_alleles := apply(.SD, 1, check_threshold, 
 				            columns_to_check = dcolumns, threshold = dscore), .SDcols = dcolumns]
                                                    
 
@@ -100,20 +100,21 @@ complement_nt <- function(nt) {
 
 combined_dt[, strand_converted_Ref := ifelse(strand == "-", complement_nt(Ref), Ref)]
 
-combined_dt[, strand_converted_critical_nucs := ifelse(
+combined_dt[, sc_high_impact := ifelse(
   strand == "-",
-  sapply(critical_nucleotides, function(nucs) {
+  sapply(high_impact_alleles, function(nucs) {
     if (is.na(nucs)) return(NA_character_)
     nuc_list <- strsplit(nucs, ",")[[1]]
     converted <- complement_nt(nuc_list)
     paste(converted, collapse = ",")
   }),
-  critical_nucleotides
+  high_impact_alleles
 )]
 
 
 # Add a column with the corrected position
-combined_dt$pos_corrected <- combined_dt$pos + 1
+combined_dt$`pos_1-based` <- ifelse(strand == "+", combined_dt$pos + 1, combined_dt_pos)
+														
 
 # Save the combined result to a single file
 output_file <- paste0(outpath, outname)
