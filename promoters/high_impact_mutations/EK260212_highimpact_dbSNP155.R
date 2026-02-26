@@ -3,7 +3,7 @@ library(stringr)
 
 ### PATHS ###
 dbpath <- "V:/ddata/CELB/poot/Eline Koornstra/Resources/Annotations/SNPs/dbSNP155_PARM_promoter_intersect/"
-himpath <- "V:/ddata/CELB/poot/Eline Koornstra/SuRE_AI_project/PARM/03_promoter_mutagenesis/02_hNPC_TSS/ISM_nucleotides_delta0.5_ANNOTATED_EK250619.txt"
+himpath <- "V:/ddata/CELB/poot/Eline Koornstra/SuRE_AI_project/PARM/03_promoter_mutagenesis/02_hNPC_TSS/ISM_nucleotides_delta0.5_EK250619.txt"
 
 ### PREPARE THE DBSNP155 FILES ###
 # Adjust the path and pattern as needed
@@ -49,4 +49,5 @@ him_merged <- merge(him, dt, by = "mutation_id")
 # get stats
 print(him[, .N, by = dbSNP155])
 print(unique(him[, .(mutation_id, dbSNP155)])[, .N, by = dbSNP155])
+
 
