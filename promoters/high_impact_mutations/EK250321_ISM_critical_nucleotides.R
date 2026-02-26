@@ -113,7 +113,7 @@ combined_dt[, sc_high_impact := ifelse(
 
 
 # Add a column with the corrected position
-combined_dt$`pos_1-based` <- ifelse(strand == "+", combined_dt$pos + 1, combined_dt_pos)
+combined_dt$pos_corrected <- ifelse(strand == "+", combined_dt$pos + 1, combined_dt$pos)
 
 # Add alternative alleles converted to the plus strand, and create one row for each altnerative allele
 combined_dt$strand_converted_Alt <- combined_dt$sc_high_impact
