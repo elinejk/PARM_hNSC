@@ -25,12 +25,12 @@ get_stats <- function(x, y) {
   print(paste0("Number of unique genes: ", nrow(genes)))
   
   # Get mutation information
-  snps <- select(a, all_of(c("chr", "pos_1-based", "strand_converted_Ref")))
+  snps <- select(a, all_of(c("chr", "pos_corrected", "strand_converted_Ref")))
   snps <- unique(snps)
   
   print(paste0("Number of mutations (chr, pos_corrected, ref): ", nrow(snps)))
 
-  snp <- select(a, all_of(c("chr", "pos_1-based, "strand_converted_Ref", "strand_converted_Alt")))
+  snp <- select(a, all_of(c("chr", "pos_corrected", "strand_converted_Ref", "strand_converted_Alt")))
   snp <- unique(snp)
   
   print(paste0("Number of mutations (chr, pos_corrected, ref_converted, alt_converted): ", nrow(snp)))
@@ -48,6 +48,7 @@ get_stats <- function(x, y) {
 
 # Now apply the function
 get_stats(ism, "all data")
+
 
 
 
