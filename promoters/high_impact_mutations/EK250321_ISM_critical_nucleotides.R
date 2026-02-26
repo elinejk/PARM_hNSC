@@ -114,6 +114,16 @@ combined_dt[, sc_high_impact := ifelse(
 
 # Add a column with the corrected position
 combined_dt$`pos_1-based` <- ifelse(strand == "+", combined_dt$pos + 1, combined_dt_pos)
+
+# Add alternative alleles converted to the plus strand, and create one row for each altnerative allele
+combined_dt$strand_converted_Alt <- combined_dt$sc_high_impact
+combined_dt <- separate_rows(combined_dt, strand_converted_Alt, sep = ",") %>% 
+  as.data.table()
+
+# add variant column for comparisons
+cn$chr <- gsub("chr", "", cn$chr)
+cn$mutation_id <- paste0(cn$chr, ":", cn$pos_corrected, ":", cn$strand_converted_Ref, ":", cn$strand_converted_Alt)
+
 														
 
 # Save the combined result to a single file
