@@ -1,4 +1,4 @@
-# Predicting variants (no ISM)
+# Predicting variants effects (no ISM)
 ## Multiple fragment variations
 Here, the three fragment variations are with the alleles (1) at 50 bp increments, (2) at 150 bp increments, or (3) centered in the fragment. 
 This script was only used for the SuRE SNPs analyses.
