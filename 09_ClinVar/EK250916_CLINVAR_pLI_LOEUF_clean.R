@@ -17,6 +17,13 @@ nc$delta_bin <- cut(nc$abs_delta, breaks=c(0, 0.1, 0.3, 0.5, Inf),
                     labels=c("0-0.1", "0.1-0.3","0.3-0.5", "above 0.5"))
 bin_levels <- c("0-0.1", "0.1-0.3", "0.3-0.5", "above 0.5")
 
+nc$final_delta <- ifelse(is.na(nc$snp_prom_stranded_ALT_value), nc$delta, nc$snp_prom_stranded_ALT_value)
+nc$abs_fdelta <- abs(nc$final_delta)
+nc$fdelta_bin <- cut(nc$abs_fdelta, breaks=c(0, 0.1, 0.3, 0.5, Inf),
+                     labels=c("0-0.1", "0.1-0.3","0.3-0.5", "above 0.5"),
+                     include.lowest = TRUE)
+
+
 
 # clean up the pathogenicity column
 setDT(nc)
@@ -54,9 +61,10 @@ setnames(nc, "CLNSIG", "[18]CLNSIG")
 # make it smaller
 nc <- select(nc, all_of(c("coord_id", "delta", "abs_delta", "snp_prom_stranded_ALT_value", "abs_snp_prom_stranded_ALT_value", "delta_bin", "ISM_bin", "clnsig_clean", 
                           "[18]CLNSIG", "[12]CLNDN", "[26]GENEINFO", "[27]MC", "vep_id", "vep_allele", "vep_gene", "vep_transcript", 
-                          "vep_symbol", "vep_consequence", "is_coding")))
+                          "vep_symbol", "vep_consequence", "is_coding", "final_delta", "abs_fdelta")))
 names(nc) <- c("coord_id", "delta", "abs_delta", "ism", "abs_ism", "delta_bin", "ISM_bin", "clnsig_clean", "clnsig", "clinvar_diagnosis" , "geneinfo", "mc",  
-               "vep_id", "vep_allele", "vep_gene", "vep_transcript", "vep_symbol", "vep_consequence", "is_coding")
+               "vep_id", "vep_allele", "vep_gene", "vep_transcript", "vep_symbol", "vep_consequence", "is_coding",
+               "final_delta", "abs_fdelta")
 
 
 # only retain the promoter with the largest ism effect
@@ -104,8 +112,8 @@ setorder(merged_sub, coord_id, -gnomadv4.1_highConf_pLI)
 nc_hpli <- merged_sub[!duplicated(coord_id)]
 
 # benign variants with abs_delta > 0.5, with pLI < 0.1
-benign <- merged[merged$pathocat == "benign" & merged$abs_delta > 0.5, ]
+benign <- merged[merged$pathocat == "benign" & merged$abs_fdelta > 0.5, ]
 uniqueN(benign$coord_id)
 
-low_constraint <- nc_hpli[nc_hpli$abs_delta > 0.5 & nc_hpli$gnomadv4.1_highConf_pLI < 0.1 & nc_hpli$pathocat == "benign", ]
+low_constraint <- nc_hpli[nc_hpli$abs_fdelta > 0.5 & nc_hpli$gnomadv4.1_highConf_pLI < 0.1 & nc_hpli$pathocat == "benign", ]
 uniqueN(low_constraint$coord_id)
