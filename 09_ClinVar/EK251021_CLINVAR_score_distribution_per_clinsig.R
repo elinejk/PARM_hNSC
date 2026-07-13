@@ -32,6 +32,13 @@ add_absolute_bins <- function(df) {
                       labels=c("0-0.1", "0.1-0.3","0.3-0.5", "above 0.5"),
                       include.lowest = TRUE)
   
+  # Add a combined set: where ism is available take ISM else variant
+  df$final_delta <- ifelse(is.na(df$snp_prom_stranded_ALT_value), df$delta, df$snp_prom_stranded_ALT_value)
+  df$abs_fdelta <- abs(df$final_delta)
+  df$fdelta_bin <- cut(df$abs_fdelta, breaks=c(0, 0.1, 0.3, 0.5, Inf),
+                       labels=c("0-0.1", "0.1-0.3","0.3-0.5", "above 0.5"),
+                       include.lowest = TRUE)
+  
   return(df)
 }
 
@@ -78,6 +85,8 @@ for (f in names(files_cv)) {
   filepath <- files_cv[[f]]
   a <- fread(filepath)
   
+  a<- add_absolute_bins(a)
+  
   # check if the column coord_id exists
   if (!"coord_id" %in% names(a)) {
     a <- a %>%
@@ -90,9 +99,11 @@ for (f in names(files_cv)) {
                             filter_name = "All_variants", bin_type_name = "ISM", file_name = f)
   v_all <- create_summary(df = a, abs_bin_col = "delta_bin", 
                           filter_name = "All_variants", bin_type_name = "delta", file_name = f)
+  c_all <- create_summary(df = a, abs_bin_col = "fdelta_bin", 
+                          filter_name = "All_variants", bin_type_name = "combined", file_name = f)
   
   # combine the summaries into one summary
-  combined_summary <- bind_rows(ism_all, v_all)
+  combined_summary <- bind_rows(ism_all, v_all, c_all)
   
   # combine results
   results_cv[[f]] <- combined_summary
@@ -105,32 +116,28 @@ final_cv <- rbindlist(results_cv, fill = TRUE)
 
 
 ## MAKE PLOTS ##
-custom_fill <- c("#7294d4", "#88a77d", "#d4a373", "#8b6d70")
+custom_fill <- c("#fb9a99", "#b15928", "#fdbf6f", "#D9D9D9")
 
 ylim_list <- list(ism_low = c(0, 25),ism_high = c(70, 100),
-                  delta_low = c(0, 25), delta_high = c(90, 100))
+                  delta_low = c(0, 25), delta_high = c(90, 100),
+                  f_low = c(0, 25), f_high = c(90, 100))
 
 
 # clinVar
 final_cv$abs_bin <- factor(final_cv$abs_bin, levels = c("above 0.5", "0.3-0.5", "0.1-0.3", "0-0.1"))
 final_cv$file <- factor(final_cv$file, levels = c("All", "Benign", "Pathogenic", "VUS", "Other"))
 
-p_ism_high   <- plot_bin(final_cv, "ISM", "high", ylim_list$ism_high, custom_fill) +
+p_high   <- plot_bin(final_cv, "combined", "high", ylim_list$f_high, custom_fill) +
   theme(axis.text.x = element_blank(),
         axis.title.x = element_blank(),
         axis.ticks.x = element_blank())
-p_ism_low    <- plot_bin(final_cv, "ISM", "low", ylim_list$ism_low, custom_fill)
-p_delta_high <- plot_bin(final_cv, "delta", "high", ylim_list$delta_high, custom_fill) +
-  theme(axis.text.x = element_blank(),
-        axis.title.x = element_blank(),
-        axis.ticks.x = element_blank())
-p_delta_low  <- plot_bin(final_cv, "delta", "low", ylim_list$delta_low, custom_fill)
+p_low    <- plot_bin(final_cv, "combined", "low", ylim_list$f_low, custom_fill)
 
-abs_plot <- ggarrange(p_ism_high, p_delta_high,
-                      p_ism_low, p_delta_low,
-                      ncol = 2, nrow = 2,
+abs_plot <- ggarrange(p_high, p_low, 
+                      ncol = 1, nrow = 2,
                       align = "v", widths = c(1, 1), heights = c(1, 1.5),
                       common.legend = TRUE, legend = "right")
 
+ggsave(paste0(base, "EK260320_ClinVar_absolute_delta_distribution.pdf"), abs_plot, height = 4, width = 5)
 
-ggsave(paste0(base, "EK251030_ClinVar_absolute_delta_distribution.pdf"), abs_plot, height = 4, width = 8)
+
