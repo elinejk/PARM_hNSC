@@ -6,22 +6,20 @@ library(ggplot2)
 
 ## SET UP THE FILES
 # Set paths
-basepath <- "V:/ddata/CELB/poot/Eline Koornstra/SuRE_AI_project/01_PARM/04_ANNOTATIONS/01_PROMOTERS/01_ALL/"
-fname <- "EK250224_hNPC_tss_m300_p100_processed_annotated.txt" # contains both the TSS and TSS EnhA model results
-
 outpath <- "V:/ddata/CELB/poot/Eline Koornstra/SuRE_AI_project/01_PARM/04_ANNOTATIONS/01_PROMOTERS/02_NOT_TRAINED/03_PLOTS/"
 outname <- "EK260529_HIST2D-plot_promoter-test-set_1perc-qt_pseudocount_"
+surepath <- "/DATA/usr/e.koornstra/resources/VF250210_measured_activity_hNPC.txt"
+cagepath <- "/DATA/usr/e.koornstra/resources/CAGE_FANTOM5/hg19.cage_peak_phase1and2combined_tpm.osc_NEURO.VF240227_all_tss_m300_p100.overlap.bed"
 
+# combine prediction results
+m1 <- fread("V:/ddata/CELB/poot/Eline Koornstra/SuRE_AI_project/01_PARM/04_ANNOTATIONS/01_PROMOTERS/01_ALL/EK250217_hNPC-TSS-Enh_all_tss_m300_p100_processed_annotated.txt")
+m2 <- fread(" V:/ddata/CELB/poot/Eline Koornstra/SuRE_AI_project/01_PARM/04_ANNOTATIONS/01_PROMOTERS/01_ALL/EK250217_hNPC-TSS_all_tss_m300_p100_processed_annotated.txt")
 
-# read the set of promoters and enhancers that were not used in the training of the model
-testedset <- fread("V:/ddata/CELB/poot/Eline Koornstra/SuRE_AI_project/01_PARM/features_in_test.bed")
-
+m2 <- select(m2, all_of(c("header", "prediction_hNPC-TSS")))
+df <- merge(m1, m2, by = "header")
 
 
 ## PREPARE THE FILE
-# merge results
-df <- fread(paste0(basepath, fname))
-
 cols <- c("Promoter", "FEAT", "prediction_hNPC-TSS", "prediction_hNPC-TSS-Enh", 
           "mean_Log2RPM_hNPC", "mean_TMP_NPCs")
 df <- select(df, all_of(cols))
