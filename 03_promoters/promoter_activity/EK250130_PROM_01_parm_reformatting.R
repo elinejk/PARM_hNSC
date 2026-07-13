@@ -7,17 +7,11 @@ args = commandArgs(trailingOnly=TRUE)
 # paths
 parm_results <- args[1]
 outfile <- args[2]
-model <- args[3] # TSS_old = old model, TSS = new TSS model, Enh = new TSS and ENH model
+model <- args[3] # TSS = TSS model, Enh = TSS and ENH model
 
 
 # read PARM results
-if (model == "TSS_old") {
-  parm_or <- fread(parm_results)
-  names(parm_or) <- c("sequence", "header", "prediction_hNPC-TSS-old")
-  
-  parm <- select(parm_or, all_of(c("header", "prediction_hNPC-TSS-old")))
-  
-} else if (model == "TSS"){
+if (model == "TSS") {
   parm_or <- fread(parm_results)
   names(parm_or) <- c("sequence", "header", "hNPC_SuRE4n_TSS_fold0", "hNPC_SuRE4n_TSS_fold1", 
                       "hNPC_SuRE4n_TSS_fold2", "hNPC_SuRE4n_TSS_fold3", "hNPC_SuRE4n_TSS_fold4")
