@@ -2,6 +2,8 @@
 Github repository containing the scripts related to the manuscript "Koornstra, E., et al.: Predicting non-coding disease variants with a deep learning model trained on MPRA data from human neural stem cells."
 
 ## Directory explanation
+**models**: contains the hNSC TSS and hNSC TSS Enh models
+
 **fasta**: make the fasta files needed for PARM using vcf or bed files.
 
 **run_parm**: scripts used to predict PARM activity (promoter activity and variant effects), run PARM ISM, and create ISM heatmaps.
