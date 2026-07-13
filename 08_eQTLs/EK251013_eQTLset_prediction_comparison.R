@@ -79,7 +79,7 @@ rd <- fread(paste0(basepath, random))
 # Define which score columns to analyze
 score_cols <- c("delta", "snp_prom_stranded_ALT_value")
 
-# Summarize all eqtl sets × prediction columns
+# Summarize all eqtl sets Ã— prediction columns
 summary_list <- expand.grid(
   set = c("fm", "ct", "rd"),
   score_col = score_cols,
@@ -94,7 +94,7 @@ comparison_df <- summary_df %>%
   pivot_wider(names_from = set, values_from = c(mean_abs, prop_0.5, n_0.5))
 
 
-# statistical tests for each tissue × prediction column
+# statistical tests for each tissue Ã— prediction column
 stats_df <- expand.grid(tissue = unique(summary_df$tissue),
                         score_type = score_cols,
                         stringsAsFactors = FALSE) %>%
