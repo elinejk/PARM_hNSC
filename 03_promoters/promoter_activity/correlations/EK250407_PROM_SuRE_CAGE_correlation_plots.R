@@ -2,23 +2,25 @@ library(data.table)
 library(tidyverse)
 library(ggpubr)
 library(GGally)
+library(ggplot2)
 
 ## SET UP THE FILES
 # Set paths
-basepath <- "V:/ddata/CELB/poot/Eline Koornstra/SuRE_AI_project/PARM/02_promoter_predictions/"
-fname <- "EK250224_hNPC_tss_m300_p100_processed_annotated.txt"
+basepath <- "V:/ddata/CELB/poot/Eline Koornstra/SuRE_AI_project/01_PARM/04_ANNOTATIONS/01_PROMOTERS/01_ALL/"
+fname <- "EK250224_hNPC_tss_m300_p100_processed_annotated.txt" # contains both the TSS and TSS EnhA model results
 
-outname <- "EK250915_promoter-test-set_1perc-qt_pseudocount_"
+outpath <- "V:/ddata/CELB/poot/Eline Koornstra/SuRE_AI_project/01_PARM/04_ANNOTATIONS/01_PROMOTERS/02_NOT_TRAINED/03_PLOTS/"
+outname <- "EK260529_HIST2D-plot_promoter-test-set_1perc-qt_pseudocount_"
 
 
 # read the set of promoters and enhancers that were not used in the training of the model
-testedset <- fread("V:/ddata/CELB/poot/Eline Koornstra/SuRE_AI_project/PARM/02_promoter_predictions/features_in_test.bed")
+testedset <- fread("V:/ddata/CELB/poot/Eline Koornstra/SuRE_AI_project/01_PARM/features_in_test.bed")
 
 
 
 ## PREPARE THE FILE
 # merge results
-df <- fread(paste0(basepath, "01_all_promoters/", fname))
+df <- fread(paste0(basepath, fname))
 
 cols <- c("Promoter", "FEAT", "prediction_hNPC-TSS", "prediction_hNPC-TSS-Enh", 
           "mean_Log2RPM_hNPC", "mean_TMP_NPCs")
@@ -46,67 +48,92 @@ df_tested$CAGE_log2TPM_NPC <- log2(df_tested$CAGE_meanTPM_NPC + pseudo)
 
 
 ## CREATE A FUNCTION FOR PLOT ALL CORRELATIONS IN ONE PLOT
-combi_plot <- function(dataset, title) {
-  
-  
-  combip <- ggpairs(dataset, columns = plotcols, aes(alpha = 0.5),
-                    upper = list(continuous = wrap("cor", method = "pearson")),
-                    lower = list(continuous = wrap("smooth", size=0.5, colour="#cab2d6"))) +
+combi_plot <- function(dataset, measurement) {
+  tssp <- ggplot(dataset, aes(x=hNPC_TSS, y=dataset[[measurement]])) +
+    geom_point(alpha = 0.5, color = "#cab2d6") +
+    geom_smooth(method = "lm", se=TRUE, color = "black") +
+    stat_cor(aes(label = after_stat(r.label)), method = "pearson") +
+    labs(x = "PARM promoter activity", y = measurement, title = "TSS model") +
     theme_bw() +
-    theme(panel.grid.major = element_blank(), panel.grid.minor = element_blank(),
-          axis.text.x = element_text(angle = 90, vjust = 0.5, hjust=1),
-          strip.text.x = element_text(size = 6.5),
-          strip.text.y = element_text(size = 6.5))
+    theme(panel.grid.major = element_blank(), panel.grid.minor = element_blank()) 
   
-  ggsave(paste0(basepath, "02_test_set/plots/", outname, "combiplot_pseudocount_", title, ".pdf"), combip,
-         width = 9, height = 9)
+  enhp <- ggplot(dataset, aes(x=hNPC_TSS_EnhA,  y=dataset[[measurement]])) +
+    geom_point(alpha = 0.5, color = "#cab2d6") +
+    geom_smooth(method = "lm", se=TRUE, color = "black") +
+    stat_cor(aes(label = after_stat(r.label)), method = "pearson") +
+    labs(x = "PARM promoter activity", y = measurement, title = "TSS Enh model") +
+    theme_bw() +
+    theme(panel.grid.major = element_blank(), panel.grid.minor = element_blank()) 
   
+  cplot <- ggarrange(tssp, 
+                         enhp + 
+                           theme(axis.text.y = element_blank(),
+                                 axis.ticks.y = element_blank(),
+                                 axis.title.y = element_blank()),
+                         nrow = 1)
   
+  #ggsave(paste0(basepath, "02_test_set/plots/", outname, "combiplot_pseudocount_", title, ".pdf"), combip,
+  #       width = 9, height = 9)
 }
+
+hist_plot <- function(dataset, measurement) {
+  tssp <- ggplot(dataset, aes(x=hNPC_TSS, y=dataset[[measurement]])) +
+    geom_bin2d(bins = 100) +
+    geom_smooth(method = "lm", se=TRUE, color = "black") +
+    stat_cor(aes(label = after_stat(r.label)), method = "pearson") +
+    labs(x = "PARM promoter activity", y = measurement, title = "TSS model") +
+    scale_fill_continuous(palette = "magma", transform = "log", breaks = c(0, 10, 100)) +
+    theme_bw() +
+    theme(panel.grid.major = element_blank(), panel.grid.minor = element_blank()) 
+  
+  enhp <- ggplot(dataset, aes(x=hNPC_TSS_EnhA, y=dataset[[measurement]])) +
+    geom_bin2d(bins = 100) +
+    geom_smooth(method = "lm", se=TRUE, color = "black") +
+    stat_cor(aes(label = after_stat(r.label)), method = "pearson") +
+    labs(x = "PARM promoter activity", y = measurement, title = "TSS Enh model") +
+    scale_fill_continuous(palette = "magma", transform = "log", breaks = c(0, 10, 100)) +
+    theme_bw() +
+    theme(panel.grid.major = element_blank(), panel.grid.minor = element_blank()) 
+  
+  cplot <- ggarrange(tssp, 
+                     enhp + 
+                       theme(axis.text.y = element_blank(),
+                             axis.ticks.y = element_blank(),
+                             axis.title.y = element_blank()),
+                     nrow = 1, common.legend = TRUE, legend = "right")
+  
+  cplot
+  ggsave(paste0(outpath, outname, measurement, ".pdf"), cplot,
+         width = 9, height = 5)
+}
+
+
 
 
 ## APPLY THE FUNCTION TO YOUR FILES
-# indicate the columns you want to plot
-plotcols <- c("hNPC_TSS", "hNPC_TSS_EnhA", 
-              "SuRE_log2RPM", "CAGE_log2TPM_NPC")
+combi_plot(df_tested, "SuRE_log2RPM")
+combi_plot(df_tested, "CAGE_log2TPM_NPC")
 
-combi_plot(df_tested, "CAGE")
-#combi_plot(df_cut, "cage-mean3sd")
-
-
-plotcols <- c("hNPC_TSS", "hNPC_TSS_EnhA", 
-              "SuRE_log2RPM")
-
-combi_plot(df_tested, "SURE")
+hist_plot(df_tested, "SuRE_log2RPM")
+hist_plot(df_tested, "CAGE_log2TPM_NPC")
 
 
+ggplot(df_tested, aes(x=hNPC_TSS_EnhA, y=hNPC_TSS)) +
+  geom_bin2d(bins = 100) +
+  geom_smooth(method = "lm", se=TRUE, color = "black") +
+  stat_cor(aes(label = after_stat(r.label)), method = "pearson") +
+  labs(x = "TSS Enh model", y = "TSS model") +
+  scale_fill_continuous(palette = "magma", transform = "log", breaks = c(0, 10, 100)) +
+  theme_bw() +
+  theme(panel.grid.major = element_blank(), panel.grid.minor = element_blank())
+
+ggplot(df_tested, aes(x=SuRE_log2RPM, y=CAGE_log2TPM_NPC)) +
+  geom_bin2d(bins = 100) +
+  geom_smooth(method = "lm", se=TRUE, color = "black") +
+  stat_cor(aes(label = after_stat(r.label)), method = "pearson") +
+  labs(x = "SuRE promoter activity", y = "CAGE promoter activity") +
+  scale_fill_continuous(palette = "magma", transform = "log", breaks = c(0, 10, 100)) +
+  theme_bw() +
+  theme(panel.grid.major = element_blank(), panel.grid.minor = element_blank())
 
 
-
-
-
-## CREATE FUNCTION FOR THE SEPARATE PLOTS
-make_plot <- function(fname, col1, col2, desc, d) {
-  
-  tmp <- fname[fname[[col2]] > d | fname[[col2]] < -d, ]
-  
-  p <- ggplot(tmp, aes(x=tmp[[col1]], y=tmp[[col2]], color = SuRE_status)) +
-    geom_point(alpha = 0.5) +
-    geom_smooth(method = "lm", se=FALSE) +
-    stat_cor(aes(label = after_stat(r.label)), method = "pearson") +
-    labs(x = col1, y = col2) +
-    theme_bw() +
-    theme(panel.grid.major = element_blank(), panel.grid.minor = element_blank()) +
-    ggpubr::color_palette("jco")
-  
-  
-  ggsave(paste0(basepath, "02_test_set/plots/", outname, desc, ".pdf"), p)
-  
-}
-
-
-
-## RUN THE FUNCTION FOR YOUR COLUMNS
-# run for the subset files
-#make_plot(a, "log2_SuRE", "TSS_300bp", "TSS_300bp_delta0.1_all", 0.1)
-#make_plot(a, "log2_SuRE", "TSS_300bp", "TSS_300bp_delta0.5_all", 0.5)
