@@ -78,6 +78,12 @@ nc$delta_bin <- cut(nc$abs_delta, breaks=c(0, 0.1, 0.3, 0.5, Inf),
 bin_levels <- c("0-0.1", "0.1-0.3", "0.3-0.5", "above 0.5")
 
 
+nc$final_delta <- ifelse(is.na(nc$snp_prom_stranded_ALT_value), nc$delta, nc$snp_prom_stranded_ALT_value)
+nc$abs_fdelta <- abs(nc$final_delta)
+nc$fdelta_bin <- cut(nc$abs_fdelta, breaks=c(0, 0.1, 0.3, 0.5, Inf),
+                    labels=c("0-0.1", "0.1-0.3","0.3-0.5", "above 0.5"),
+                    include.lowest = TRUE)
+
 
 # clean up the pathogenicity column
 setDT(nc)
@@ -112,13 +118,6 @@ nc[,  clnsig_clean := {
 setnames(nc, "CLNSIG", "[18]CLNSIG")
 
 
-# Make it smaller
-nc <- select(nc, all_of(c("coord_id", "abs_delta", "abs_snp_prom_stranded_ALT_value", "delta_bin", "ISM_bin", "clnsig_clean", "[18]CLNSIG",
-                          "[27]MC", "vep_id", "vep_allele", "vep_gene", "vep_transcript", "vep_symbol", "vep_consequence", "is_coding")))
-names(nc) <- c("coord_id", "abs_delta", "abs_ism", "delta_bin", "ISM_bin", "clnsig_clean", "clnsig", "mc", 
-               "vep_id", "vep_allele", "vep_gene", "vep_transcript", "vep_symbol", "vep_consequence", "is_coding")
-
-
 # only retain the promoter with the largest ism effect
 nc[, ISM_bin := factor(ISM_bin, levels = bin_levels, ordered = TRUE)]
 setorder(nc, coord_id, -ISM_bin)
@@ -127,20 +126,14 @@ nc_oneprom <- nc[!duplicated(coord_id)]
 
 
 ## GET THE SUMSTATS FOR THE FILE ###
-ism_all <- create_summary(nc, "ISM_bin")
-ism_all$bin_type <- "ISM"
-v_all <- create_summary(nc, "delta_bin")
-v_all$bin_type <- "variant"
-summary_filtered <- bind_rows(ism_all, v_all)
-
-
-rm(ism_all)
-rm(v_all)
+f_all <- create_summary(nc_oneprom, "fdelta_bin")
+f_all$bin_type <- "combined"
+summary_filtered <- bind_rows(ism_all, v_all, f_all)
 
 
 ### ODDS RATIOS ###
 # CALCULATE THE ODDS RATIOS
-or_filtered <- compute_odds_ratios(summary_filtered, dataset_label = "non-coding")
+or_filtered <- compute_odds_ratios(f_all, dataset_label = "non-coding")
 
 
 # PLOT THE ODDS RATIOS
@@ -157,8 +150,8 @@ orplot <- ggplot(or_filtered, aes(x = bin, y = odds_ratio, fill = dataset)) +
   theme(axis.text.x = element_text(angle = 45, hjust = 1),
         panel.grid.minor = element_blank())
 
-ggsave("V:/ddata/CELB/poot/Eline Koornstra/SuRE_AI_project/PARM/06_clinvar/plots/EK251021_noncoding_Clinvar_OR_noduplicates.pdf",
-       orplot, height = 5, width = 7)
+ggsave("V:/ddata/CELB/poot/Eline Koornstra/SuRE_AI_project/01_PARM/05_CLINVAR/04_PLOTS/EK260320_noncoding_Clinvar_OR_noduplicates.pdf",
+       orplot, height = 5, width = 6)
 
 
 
@@ -167,22 +160,12 @@ data <- nc_oneprom
 data$label <- tolower(data$clnsig_clean)
 data <- data[grepl("pathogenic", data$label) | grepl("benign", data$label), ]
 
-# variant delta
-data$binary_him <- ifelse(data$abs_delta > 0.5, 1, 0)
+# COMBINED delta
+data$binary_him <- ifelse(data$abs_fdelta > 0.5, 1, 0)
 
 tab <- table(data$clnsig_clean, data$binary_him)
 print(tab)
 
 fisher_result <- fisher.test(tab) # slow with large numbers
 fisher_result
-
-# ISM delta
-data$binary_him <- ifelse(data$abs_ism > 0.5, 1, 0)
-
-tab <- table(data$clnsig_clean, data$binary_him)
-print(tab)
-
-fisher_result <- fisher.test(tab) # slow with large numbers
-fisher_result
-
 
