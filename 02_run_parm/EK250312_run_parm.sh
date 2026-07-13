@@ -1,4 +1,3 @@
-# number of sequences to predict with the TSS model is number of SNPs x 2 alleles x two strands x 5 models
 
 # set here your arguments
 fastaf='/DATA/usr/e.koornstra/projects/PARM/01_GET_FASTA/03_FASTA_FILES/06_GWAS/GWAS_CAVIARBF_TableS10_EduYears_29102025.fasta'
