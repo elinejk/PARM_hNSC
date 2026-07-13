@@ -4,7 +4,6 @@ library(data.table)
 library(GenomicRanges)
 library(rtracklayer)
 
-## THE PHASTCONS PART CANNOT BE RUN ON WINDOWS!! ##
 
 # path
 prom_path <- "V:/ddata/CELB/poot/Eline Koornstra/SuRE_AI_project/PARM/01_input_files/Promoters/"
