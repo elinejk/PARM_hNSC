@@ -7,6 +7,4 @@
 ### Coordinate comparison 
 Promoter activity comparison between m250p50 and m300p100 promoter coordinates
 
-### Model comparisons
-TSS model versus TSS EnhA model
-- *EK250224_PROM_comparison_pipeline.sh*: runs *EK250130_PROM_annotation.R* and *EK250130_PROM_plots.R*
+
