@@ -11,8 +11,6 @@ model="TSS" # TSS = TSS model, Enh = TSS and ENH model
 
 annotated="/DATA/usr/e.koornstra/projects/PARM/04_ANNOTATIONS/01_PROMOTERS/EK250221_hNPC_tss_m300_p100_processed_annotated.txt"
 
-plotpath="/DATA/usr/e.koornstra/projects/PARM/04_ANNOTATIONS/01_PROMOTERS/"
-dag="EK250224"
 
 
 
