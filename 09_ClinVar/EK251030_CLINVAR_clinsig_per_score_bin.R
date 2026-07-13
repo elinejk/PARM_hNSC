@@ -24,6 +24,13 @@ add_absolute_bins <- function(df) {
                       labels=c("0-0.1", "0.1-0.3","0.3-0.5", "above 0.5"),
                       include.lowest = TRUE)
   
+  # Add a combined set: where ism is available take ISM else variant
+  df$final_delta <- ifelse(is.na(df$snp_prom_stranded_ALT_value), df$delta, df$snp_prom_stranded_ALT_value)
+  df$abs_fdelta <- abs(df$final_delta)
+  df$fdelta_bin <- cut(df$abs_fdelta, breaks=c(0, 0.1, 0.3, 0.5, Inf),
+                       labels=c("0-0.1", "0.1-0.3","0.3-0.5", "above 0.5"),
+                       include.lowest = TRUE)
+  
   return(df)
 }
 
@@ -66,21 +73,18 @@ if (!"coord_id" %in% names(a)) {
 # add absolute bins
 a <- add_absolute_bins(a)
 
-# Create summaries for both bin types
+# Create summaries for bin types
 summary_ISM   <- create_summary(a, "ISM_bin", "all", "ISM")
 summary_delta <- create_summary(a, "delta_bin", "all", "variant")
-
-# Combine summaries
-summary_all <- rbind(summary_ISM, summary_delta, fill = TRUE)
-
+summary_c <- create_summary(a, "fdelta_bin", "all", "combined")
 
 
 ## MAKE PLOTS ##
 custom_fill <- c("#72B0AB", "#BCDDD6", "#FFEDD1", "#CFB97E")
-summary_all$clnsig_clean <- factor(summary_all$clnsig_clean, levels = c("pathogenic|likely_pathogenic",
+summary_c$clnsig_clean <- factor(summary_c$clnsig_clean, levels = c("pathogenic|likely_pathogenic",
                                                                         "benign|likely_benign","VUS", "other"))
 
-cv_dist <- ggplot(summary_all, aes(x = bin, y = fraction, fill = clnsig_clean)) +
+cv_dist <- ggplot(summary_c, aes(x = bin, y = fraction, fill = clnsig_clean)) +
   geom_bar(stat = "identity", position = "fill", color = "black") +
   facet_wrap(~ bin_type, ncol = 2) +
   scale_fill_manual(values = custom_fill) +
@@ -92,4 +96,4 @@ cv_dist <- ggplot(summary_all, aes(x = bin, y = fraction, fill = clnsig_clean)) 
   theme(axis.text.x = element_text(angle = 45, hjust = 1))
 
 
-ggsave(paste0(base, "EK251030_ClinVar_distributioninbin.pdf"), cv_dist, height = 5, width = 8)
+ggsave(paste0(base, "EK260320_ClinVar_distributioninbin.pdf"), cv_dist, height = 5, width = 7)
