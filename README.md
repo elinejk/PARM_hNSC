@@ -1,10 +1,6 @@
 # PARM trained on genome-wide hNSC SuRE data
 Github repository containing the scripts related to the manuscript "Koornstra, E., et al.: Predicting non-coding disease variants with a deep learning model trained on MPRA data from human neural stem cells."
 
-For details on PARM and on how to install and run PARM, see: 
-- [Barbadilla-Martínez, L., Klaassen, N., Franceschini-Santos, V.H. et al. Regulatory grammar in human promoters uncovered by MPRA-based deep learning. Nature (2026)](https://www.nature.com/articles/s41586-025-10093-z#data-availability)
-- [https://github.com/vansteensellab/PARM](https://github.com/vansteensellab/PARM)
-
 
 ## Brief description of repository folders
 - **model_hNPC_SuRE4n_TSS**: the hNPC TSS model
@@ -26,3 +22,9 @@ For details on PARM and on how to install and run PARM, see:
 - **08_eQTLs**: post-prediction analyses for fine-mapped eQTLs, random eQTLs, and control eQTLs. Also contains the scripts used to create the various eQTL sets.
 
 - **09_ClinVar**: post-prediction analyses for non-coding ClinVar single nucleotide variants.
+
+
+## PARM
+For details on PARM and on how to install and run PARM, see: 
+- [Barbadilla-Martínez, L., Klaassen, N., Franceschini-Santos, V.H. et al. Regulatory grammar in human promoters uncovered by MPRA-based deep learning. Nature (2026)](https://www.nature.com/articles/s41586-025-10093-z#data-availability)
+- [https://github.com/vansteensellab/PARM](https://github.com/vansteensellab/PARM)
